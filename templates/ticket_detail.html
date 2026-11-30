@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Ticket #{{ t.id }}: {{ t.title }} {% with status = t.sla %}{% include "_sla_badge.html" %}{% endwith %}</h4>
+<div class="row">
+  <div class="col-md-7">
+    <div class="card card-body shadow-sm mb-3">
+      <table class="table mb-0">
+        <tr><th>Description</th><td>{{ t.description or 'No description' }}</td></tr>
+        <tr><th>Category</th><td>{{ t.category }}</td></tr>
+        <tr><th>Priority</th><td>{{ t.priority }}</td></tr>
+        <tr><th>Status</th><td>{{ t.status }}</td></tr>
+        <tr><th>Requester</th><td>{{ t.requester }}</td></tr>
+        <tr><th>Assigned To</th><td>{{ t.assigned_to or 'Unassigned' }}</td></tr>
+        <tr><th>Created</th><td>{{ t.created_at.strftime(fmt) }}</td></tr>
+        <tr><th>Response Due</th><td>{{ t.response_due.strftime(fmt) }}</td></tr>
+        <tr><th>First Response</th><td>{{ t.first_response_at.strftime(fmt) if t.first_response_at else 'Not yet' }}</td></tr>
+        <tr><th>Resolution Due</th><td>{{ t.resolution_due.strftime(fmt) }}</td></tr>
+        <tr><th>Resolved</th><td>{{ t.resolved_at.strftime(fmt) if t.resolved_at else 'Not yet' }}</td></tr>
+      </table>
+    </div>
+  </div>
+  {% if user.role != 'user' %}
+  <div class="col-md-5">
+    <form method="post" class="card card-body shadow-sm">
+      <h6>Update ticket</h6>
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select mb-3">{% for s in statuses %}<option {% if s == t.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+      <label class="form-label">Assign to</label>
+      <select name="assigned_to" class="form-select mb-3">
+        <option value="">Keep current</option>
+        {% for a in agents %}<option {% if a.full_name == t.assigned_to %}selected{% endif %}>{{ a.full_name }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-dark">Save</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

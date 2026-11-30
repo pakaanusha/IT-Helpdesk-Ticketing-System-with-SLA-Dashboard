@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Tickets <small class="text-muted">({{ total }})</small></h4>
+<form class="row g-2 mb-3">
+  {% for name, options in [('status', statuses), ('priority', priorities), ('category', categories), ('sla', ['On Track', 'At Risk', 'Met', 'Breached'])] %}
+  <div class="col-md-2">
+    <select name="{{ name }}" class="form-select">
+      <option value="">All {{ name|upper if name == 'sla' else name }}</option>
+      {% for o in options %}<option {% if filters[name] == o %}selected{% endif %}>{{ o }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endfor %}
+  <div class="col-md-2"><button class="btn btn-outline-dark w-100">Filter</button></div>
+</form>
+<table class="table table-hover bg-white">
+  <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Assigned To</th><th>Created</th><th>SLA</th></tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td><a href="{{ url_for('ticket_detail', ticket_id=t.id) }}">#{{ t.id }}</a></td>
+      <td>{{ t.title }}</td><td>{{ t.category }}</td><td>{{ t.priority }}</td><td>{{ t.status }}</td>
+      <td>{{ t.assigned_to or 'Unassigned' }}</td><td>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      <td>{% with status = t.sla %}{% include "_sla_badge.html" %}{% endwith %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="text-center text-muted">No tickets found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% set args = request.args.to_dict() %}
+<nav><ul class="pagination">
+  {% if page > 1 %}{% set _ = args.update({'page': page - 1}) %}<li class="page-item"><a class="page-link" href="{{ url_for('ticket_list', **args) }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page }} of {{ total_pages }}</span></li>
+  {% if page < total_pages %}{% set _ = args.update({'page': page + 1}) %}<li class="page-item"><a class="page-link" href="{{ url_for('ticket_list', **args) }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endblock %}
